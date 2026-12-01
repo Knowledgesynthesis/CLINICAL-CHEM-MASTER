@@ -1,242 +1,123 @@
-import { useState } from 'react'
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { ArrowLeft, CheckCircle, XCircle, RotateCcw } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAssessmentStore } from '@/store/assessmentStore'
-import { questions } from '@/data/questions'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent } from '@/components/ui/card'
+import { moduleLabels, type Question } from '@/data/questions'
+import { missedQuestionIds, questionsById, useAssessmentStore } from '@/store/assessmentStore'
+
+function Explanation({ question, choice }: { question: Question; choice: number }) {
+  const correct = choice === question.correctIndex
+  return (
+    <div className="space-y-2 rounded-lg bg-muted p-4 text-sm leading-relaxed">
+      <p className="font-semibold">{correct ? 'Correct.' : 'Best answer: ' + question.options[question.correctIndex].text}</p>
+      {!correct && <p>{question.options[choice].feedback}</p>}
+      <p>{question.rationale}</p>
+      <a className="inline-block text-primary underline underline-offset-2" href={question.source.url}>{question.source.title}</a>
+    </div>
+  )
+}
 
 export function Assessment() {
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null)
-  const [showRationale, setShowRationale] = useState(false)
-  const [isComplete, setIsComplete] = useState(false)
-  const { currentAnswers, addAnswer, clearAnswers, getScore } = useAssessmentStore()
-
-  const currentQuestion = questions[currentQuestionIndex]
-  const isLastQuestion = currentQuestionIndex === questions.length - 1
-
-  const handleAnswerSelect = (answer: string) => {
-    if (!showRationale) {
-      setSelectedAnswer(answer)
+  const { attempt, submit, next, restart, retryMissed } = useAssessmentStore()
+  const [selection, setSelection] = useState<number | null>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const question = questionsById.get(attempt.ids[attempt.index])
+  const choice = attempt.choices[attempt.index]
+  const submitted = choice !== undefined
+  const total = attempt.ids.length
+  const focusOnStepChange = useRef(false)
+  useLayoutEffect(() => {
+    if (focusOnStepChange.current) {
+      heading.current?.focus()
+      focusOnStepChange.current = false
     }
+  }, [attempt.index, attempt.ids])
+
+  // Each transition moves focus to the heading rendered for the new question or result.
+  function changeStep(action: () => void) {
+    focusOnStepChange.current = true
+    setSelection(null)
+    action()
   }
 
-  const handleSubmitAnswer = () => {
-    if (!selectedAnswer) return
-
-    const isCorrect = selectedAnswer === currentQuestion.correct
-    addAnswer({
-      questionId: currentQuestion.id,
-      selectedAnswer,
-      isCorrect,
-    })
-
-    setShowRationale(true)
-  }
-
-  const handleNextQuestion = () => {
-    if (isLastQuestion) {
-      setIsComplete(true)
-    } else {
-      setCurrentQuestionIndex(currentQuestionIndex + 1)
-      setSelectedAnswer(null)
-      setShowRationale(false)
-    }
-  }
-
-  const handleRestart = () => {
-    clearAnswers()
-    setCurrentQuestionIndex(0)
-    setSelectedAnswer(null)
-    setShowRationale(false)
-    setIsComplete(false)
-  }
-
-  if (isComplete) {
-    const score = getScore()
-    const percentage = Math.round((score.correct / score.total) * 100)
-
+  if (!question) {
+    const missed = missedQuestionIds(attempt)
+    const correct = total - missed.length
     return (
-      <div className="max-w-3xl mx-auto space-y-6">
-        <Button variant="ghost" size="sm" asChild>
-          <Link to="/">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Home
-          </Link>
-        </Button>
-
+      <div className="mx-auto max-w-3xl space-y-6 py-4">
+        <h1 ref={heading} tabIndex={-1} className="text-3xl font-semibold tracking-tight">
+          {attempt.mode === 'full' ? 'Assessment results' : 'Retry results'}
+        </h1>
         <Card>
           <CardHeader>
-            <CardTitle className="text-center">Assessment Complete!</CardTitle>
+            <p className="text-3xl font-semibold text-primary">{correct} of {total} correct</p>
+            <p className="text-muted-foreground">
+              {missed.length ? 'Open a question to review your choice, its explanation and the related lesson.' : 'You answered every question in this set correctly.'}
+            </p>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="text-center">
-              <div className="text-6xl font-bold text-primary mb-4">
-                {percentage}%
-              </div>
-              <div className="text-2xl mb-2">
-                {score.correct} out of {score.total} correct
-              </div>
-              <div className="text-muted-foreground">
-                {percentage >= 90
-                  ? 'Excellent! Outstanding knowledge of clinical chemistry.'
-                  : percentage >= 70
-                  ? 'Good work! You have a solid understanding.'
-                  : percentage >= 50
-                  ? 'Not bad! Review the modules for improvement.'
-                  : 'Keep studying! Review the core concepts and try again.'}
-              </div>
-            </div>
-
-            <div className="bg-muted p-6 rounded-lg">
-              <h3 className="font-semibold mb-4">Session Summary</h3>
-              <div className="space-y-2">
-                {questions.map((q, index) => {
-                  const answer = currentAnswers.find((a) => a.questionId === q.id)
-                  return (
-                    <div key={q.id} className="flex items-center gap-2">
-                      {answer?.isCorrect ? (
-                        <CheckCircle className="h-4 w-4 text-green-500" />
-                      ) : (
-                        <XCircle className="h-4 w-4 text-red-500" />
-                      )}
-                      <span className="text-sm">
-                        Question {index + 1}: {q.category}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-
-            <div className="bg-orange-50 dark:bg-orange-950/20 p-4 rounded-lg">
-              <p className="text-sm text-center">
-                <strong>Session-Only Assessment:</strong> These results are not
-                saved or tracked. This assessment is for learning purposes only.
-              </p>
-            </div>
-
-            <div className="flex gap-4 justify-center">
-              <Button onClick={handleRestart} className="gap-2">
-                <RotateCcw className="h-4 w-4" />
-                Take New Assessment
-              </Button>
-              <Button variant="outline" asChild>
-                <Link to="/">Return to Home</Link>
-              </Button>
-            </div>
+          <CardContent className="flex flex-wrap gap-3">
+            {missed.length > 0 && <Button type="button" onClick={() => changeStep(retryMissed)}>Retry missed questions ({missed.length})</Button>}
+            <Button type="button" variant="outline" onClick={() => changeStep(restart)}>Restart full assessment</Button>
           </CardContent>
         </Card>
+        <section aria-label="Review your answers" className="space-y-2">
+          {attempt.ids.map((id, i) => {
+            const item = questionsById.get(id)!
+            const selected = attempt.choices[i]
+            return (
+              <details key={id} className="rounded-lg border bg-card p-4">
+                <summary className="cursor-pointer">
+                  <strong>Question {i + 1}</strong> · {moduleLabels[item.module]} · {selected === item.correctIndex ? 'Correct' : 'Missed'}
+                </summary>
+                <div className="mt-4 space-y-3">
+                  <h2 className="text-lg font-semibold">{item.question}</h2>
+                  <p>Your answer: {item.options[selected].text}</p>
+                  <Explanation question={item} choice={selected} />
+                  <Link className="inline-block text-primary underline" to={'/' + item.module}>Review {moduleLabels[item.module].toLowerCase()}</Link>
+                </div>
+              </details>
+            )
+          })}
+        </section>
       </div>
     )
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" asChild>
-          <Link to="/">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Home
-          </Link>
-        </Button>
-        <div className="text-sm text-muted-foreground">
-          Question {currentQuestionIndex + 1} of {questions.length}
-        </div>
+    <div className="mx-auto max-w-3xl space-y-5 py-4">
+      <h1 className="text-3xl font-semibold tracking-tight">{attempt.mode === 'full' ? 'Assessment' : 'Retry missed questions'}</h1>
+      <div className="flex justify-between gap-3 text-sm text-muted-foreground">
+        <span>{moduleLabels[question.module]}</span>
+        <span className="shrink-0">Question {attempt.index + 1} of {total}</span>
       </div>
-
-      {/* Progress Bar */}
-      <div className="w-full bg-muted rounded-full h-2">
-        <div
-          className="bg-primary h-2 rounded-full transition-all"
-          style={{
-            width: `${((currentQuestionIndex + 1) / questions.length) * 100}%`,
-          }}
-        />
-      </div>
-
-      {/* Question Card */}
+      <progress aria-label="Answered questions" value={attempt.choices.length} max={total} className="block h-2 w-full accent-primary" />
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between mb-4">
-            <Badge variant="secondary">{currentQuestion.category}</Badge>
-          </div>
-          <CardTitle className="text-xl">{currentQuestion.question}</CardTitle>
+          <h2 id="assessment-question" ref={heading} tabIndex={-1} className="scroll-mt-24 text-xl font-semibold leading-snug">{question.question}</h2>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Options */}
-          <div className="space-y-2">
-            {currentQuestion.options.map((option) => (
-              <button
-                key={option}
-                onClick={() => handleAnswerSelect(option)}
-                disabled={showRationale}
-                className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
-                  selectedAnswer === option
-                    ? showRationale
-                      ? option === currentQuestion.correct
-                        ? 'border-green-500 bg-green-50 dark:bg-green-950/20'
-                        : 'border-red-500 bg-red-50 dark:bg-red-950/20'
-                      : 'border-primary bg-primary/5'
-                    : showRationale && option === currentQuestion.correct
-                    ? 'border-green-500 bg-green-50 dark:bg-green-950/20'
-                    : 'border-border hover:border-primary/50'
-                } ${showRationale ? 'cursor-default' : 'cursor-pointer'}`}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="flex-1">{option}</div>
-                  {showRationale && (
-                    <div>
-                      {option === currentQuestion.correct ? (
-                        <CheckCircle className="h-5 w-5 text-green-500" />
-                      ) : (
-                        selectedAnswer === option && (
-                          <XCircle className="h-5 w-5 text-red-500" />
-                        )
-                      )}
-                    </div>
-                  )}
-                </div>
-              </button>
-            ))}
-          </div>
-
-          {/* Rationale */}
-          {showRationale && (
-            <div className="bg-muted p-4 rounded-lg">
-              <h4 className="font-semibold mb-2">Explanation:</h4>
-              <p className="text-sm">{currentQuestion.rationale}</p>
+        <CardContent>
+          <form className="space-y-5" onSubmit={event => {
+            event.preventDefault()
+            if (submitted) changeStep(() => next(question.id))
+            else if (selection !== null) submit(question.id, selection)
+          }}>
+            <fieldset disabled={submitted} aria-labelledby="assessment-question" className="min-w-0 space-y-2">
+              {question.options.map((option, i) => (
+                <label key={option.text} className={'flex items-start gap-3 rounded-lg border p-4 ' + ((submitted ? choice : selection) === i ? 'border-primary bg-primary/5' : 'border-input')}>
+                  <input className="mt-1 shrink-0 accent-primary" type="radio" name="assessment-answer" checked={(submitted ? choice : selection) === i} onChange={() => setSelection(i)} />
+                  <span>{option.text}</span>
+                </label>
+              ))}
+            </fieldset>
+            <div aria-live="polite" aria-atomic="true">
+              {submitted && <Explanation question={question} choice={choice} />}
             </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex gap-4 pt-4">
-            {!showRationale ? (
-              <Button
-                onClick={handleSubmitAnswer}
-                disabled={!selectedAnswer}
-                className="flex-1"
-              >
-                Submit Answer
-              </Button>
-            ) : (
-              <Button onClick={handleNextQuestion} className="flex-1">
-                {isLastQuestion ? 'View Results' : 'Next Question'}
-              </Button>
-            )}
-          </div>
+            <Button type="submit" disabled={!submitted && selection === null}>
+              {submitted ? (attempt.index + 1 === total ? 'View results' : 'Next question') : 'Check answer'}
+            </Button>
+          </form>
         </CardContent>
       </Card>
-
-      {/* Disclaimer */}
-      <div className="text-center text-sm text-muted-foreground">
-        <p>
-          Session-only assessment. Results are not saved or tracked.
-        </p>
-      </div>
     </div>
   )
 }

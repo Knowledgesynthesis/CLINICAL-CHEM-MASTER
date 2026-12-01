@@ -1,281 +1,143 @@
-import { ModuleTemplate } from '@/components/ModuleTemplate'
 import { Dna } from 'lucide-react'
+import { ClinicalLesson } from '@/components/ClinicalLesson'
+import { clinicalSources as evidence } from '@/data/clinicalSources'
+
+const sections = [
+  {
+    title: "Follow thyroid feedback",
+    points: [
+      {
+        finding: "Suspected primary thyroid disease",
+        interpretation: "In a stable adult with an intact pituitary, start with TSH. If TSH is high, measure free T4 (FT4). If TSH is low, measure FT4 and free T3. High TSH with low FT4 supports overt primary hypothyroidism.",
+      },
+      {
+        finding: "Suspected pituitary disease",
+        interpretation: "Request TSH and FT4 together. Low FT4 with a normal or low TSH may signal central hypothyroidism. Acute illness, drugs and assay interference can also distort this pattern.",
+      },
+      {
+        finding: "Unexpected results",
+        interpretation: "Ask about biotin supplements and acute illness. Biotin can produce falsely low or high results on susceptible platforms. Ask the laboratory which assays are affected and whether retesting on another platform is appropriate.",
+      },
+    ],
+    sources: [evidence.thy],
+  },
+  {
+    title: "Assess adrenal reserve",
+    points: [
+      {
+        finding: "Possible primary adrenal insufficiency",
+        interpretation: "In a stable adult with suspected adrenal insufficiency, NICE recommends serum cortisol at 8–9 am. Paired ACTH can help distinguish primary adrenal failure from a central cause. Low cortisol with markedly elevated ACTH suggests a primary adrenal disorder. Random cortisol cannot reliably exclude adrenal insufficiency.",
+      },
+      {
+        finding: "Dynamic testing",
+        interpretation: "A corticotropin stimulation test assesses adrenal reserve. Use the stimulated cortisol limit validated for the local assay and sampling time. Record glucocorticoid use and follow the laboratory’s ACTH collection and transport instructions.",
+      },
+      {
+        finding: "Suspected adrenal crisis",
+        interpretation: "Alert the treating team immediately. Obtain cortisol and ACTH before treatment if this can be done without delay. Emergency care takes priority over completing the test.",
+      },
+    ],
+    sources: [evidence.adrenalNice, evidence.adrenal],
+  },
+  {
+    title: "Interpret calcium with PTH",
+    points: [
+      {
+        finding: "Hypercalcemia changes the expected PTH",
+        interpretation: "With confirmed high calcium, normal physiology suppresses parathyroid hormone (PTH). A PTH within the population interval may therefore be inappropriately high. Repeat paired measurements and consider competing causes before diagnosing primary hyperparathyroidism.",
+      },
+      {
+        finding: "When total calcium is difficult to interpret",
+        interpretation: "Albumin affects the measured total calcium. Consider a direct ionized calcium measurement when altered protein binding makes the total misleading. Follow the laboratory’s collection instructions because changes in specimen pH affect the ionized fraction.",
+      },
+      {
+        finding: "High PTH with normal calcium",
+        interpretation: "Exclude secondary causes such as vitamin D deficiency and impaired kidney function before diagnosing normocalcemic primary hyperparathyroidism. Review serial total and ionized calcium measurements.",
+      },
+    ],
+    sources: [evidence.pth],
+  },
+  {
+    title: "Match reproductive tests to the question",
+    points: [
+      {
+        finding: "Suspected testosterone deficiency in men",
+        interpretation: "Interpret symptoms alongside a reliable morning fasting total testosterone. Confirm a low value on another morning. Assess free testosterone with a validated method when altered sex hormone–binding globulin or a borderline total result complicates interpretation.",
+      },
+      {
+        finding: "Androgen excess in women",
+        interpretation: "Use a validated liquid chromatography–tandem mass spectrometry (LC–MS/MS) assay for total testosterone where possible. At low concentrations, immunoassay bias can change the interpretation. Document hormone therapy, menopausal status and cycle timing when interpreting sex steroids.",
+      },
+      {
+        finding: "Pregnancy of unknown location",
+        interpretation: "A single quantitative hCG result cannot establish pregnancy location or viability. In a clinically stable patient, pair serial hCG approximately 48 hours apart with symptoms and transvaginal ultrasound. New or worsening symptoms require reassessment regardless of the hCG trend.",
+      },
+    ],
+    sources: [evidence.testo, evidence.testoStatement, evidence.sex, evidence.hcg],
+  },
+  {
+    title: "Choose the vitamin D metabolite",
+    points: [
+      {
+        finding: "An indicated nutritional assessment",
+        interpretation: "Serum 25-hydroxyvitamin D [25(OH)D] reflects vitamin D status. The active metabolite, 1,25-dihydroxyvitamin D, is tightly regulated and may remain normal in deficiency.",
+      },
+      {
+        finding: "Screening a generally healthy adult",
+        interpretation: "The Endocrine Society suggests against routine 25(OH)D screening in generally healthy adults without an established indication. Trials have not established an outcome-specific target for this population. A universal target above 30 ng/mL would misstate this guidance.",
+      },
+    ],
+    sources: [evidence.vitd, evidence.vitfact],
+  },
+]
+
+const checks = [
+  {
+    prompt: "A patient with a pituitary mass has fatigue. Which thyroid order answers the clinical question?",
+    choices: [
+      {
+        text: "TSH alone with FT4 only if TSH is high",
+        feedback: "Central hypothyroidism can produce a low FT4 with TSH inside the population interval. This reflex would miss it.",
+      },
+      {
+        text: "TSH and free T4 together",
+        feedback: "Pituitary disease can disrupt the expected TSH response. Paired results reveal whether TSH is appropriate for the FT4 concentration.",
+      },
+      {
+        text: "Total T3 alone",
+        feedback: "T3 alone cannot assess pituitary feedback or establish adequate thyroid hormone production.",
+      },
+    ],
+    answer: 1,
+  },
+  {
+    prompt: "Calcium is repeatedly above the laboratory interval. Intact PTH is mid-interval on the same draws. What does this pairing suggest?",
+    choices: [
+      {
+        text: "PTH secretion may be inappropriate for the calcium",
+        feedback: "Hypercalcemia should suppress PTH. Evaluate PTH-dependent hypercalcemia and its differential.",
+      },
+      {
+        text: "The PTH interval excludes a parathyroid contribution",
+        feedback: "The normal response depends on calcium. A population reference interval cannot establish appropriate suppression.",
+      },
+      {
+        text: "The pairing alone proves a parathyroid adenoma",
+        feedback: "Biochemical findings guide evaluation. They cannot identify an adenoma or exclude competing causes.",
+      },
+    ],
+    answer: 0,
+  },
+]
 
 export function Endocrine() {
-  const sections = [
-    {
-      title: 'Thyroid Function Testing',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">TSH (Thyroid-Stimulating Hormone):</h4>
-            <p className="text-sm">
-              Normal: 0.4-4.0 mIU/L. Best screening test for thyroid function.
-              Inverse relationship with thyroid hormone levels (log-linear).
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>Primary Hypothyroidism:</strong> High TSH, Low FT4
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Primary Hyperthyroidism:</strong> Low TSH, High FT4/FT3
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Subclinical Hypothyroidism:</strong> High TSH, Normal FT4
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Subclinical Hyperthyroidism:</strong> Low TSH, Normal FT4
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Free T4 (FT4):</h4>
-            <p className="text-sm">
-              Normal: 0.8-1.8 ng/dL. Metabolically active fraction. Immunoassay
-              measurement can be affected by binding protein abnormalities.
-            </p>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Total T4 and T3:</h4>
-            <p className="text-sm">
-              Affected by thyroid-binding globulin (TBG) levels. Pregnancy,
-              estrogen, and acute illness alter TBG. Free hormone measurements
-              preferred.
-            </p>
-          </div>
-          <div className="bg-orange-50 dark:bg-orange-950/20 p-3 rounded-lg mt-4">
-            <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-              Biotin Interference:
-            </p>
-            <p className="text-sm mt-1">
-              High-dose biotin supplements can interfere with many thyroid
-              immunoassays (especially those using streptavidin-biotin), causing
-              falsely low TSH and falsely high FT4, mimicking hyperthyroidism.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Adrenal Function',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Cortisol:</h4>
-            <p className="text-sm">
-              AM (8 AM): 5-25 μg/dL. PM (4 PM): 3-16 μg/dL. Exhibits diurnal
-              variation (highest in morning). Bound to cortisol-binding globulin
-              (CBG).
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>Dynamic Testing:</strong>
-              </p>
-              <p className="text-sm mt-1">
-                <strong>ACTH Stimulation Test:</strong> Tests adrenal reserve.
-                Cortisol should rise &gt;18-20 μg/dL after cosyntropin.
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Dexamethasone Suppression:</strong> Tests for Cushing
-                syndrome. Normal: cortisol suppresses to &lt;1.8 μg/dL after
-                overnight dexamethasone.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">ACTH (Adrenocorticotropic Hormone):</h4>
-            <p className="text-sm">
-              Normal: 10-60 pg/mL. Pre-analytical concerns: Requires EDTA tube,
-              immediate ice bath, rapid processing due to peptide degradation.
-            </p>
-            <div className="bg-orange-50 dark:bg-orange-950/20 p-3 rounded-lg mt-2">
-              <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-                ACTH is extremely unstable!
-              </p>
-              <p className="text-sm mt-1">
-                Specimen must be collected in pre-chilled EDTA tube, placed on
-                ice immediately, centrifuged refrigerated, and plasma frozen
-                within 30 minutes. Degradation causes falsely low results.
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Calcium & Parathyroid',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Total Calcium:</h4>
-            <p className="text-sm">
-              Normal: 8.5-10.5 mg/dL. Approximately 40% bound to albumin, 10%
-              complexed, 50% ionized (physiologically active).
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>Albumin Correction:</strong>
-              </p>
-              <p className="text-sm mt-1 font-mono">
-                Corrected Ca = Measured Ca + 0.8 × (4.0 - Albumin)
-              </p>
-              <p className="text-sm mt-2">
-                Use when albumin is low. Corrects for protein binding. Not needed
-                if ionized calcium measured directly.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Ionized Calcium:</h4>
-            <p className="text-sm">
-              Normal: 4.6-5.3 mg/dL (1.15-1.32 mmol/L). Measured by ISE. More
-              physiologically relevant than total calcium. pH-dependent
-              (alkalosis increases protein binding, lowers ionized Ca).
-            </p>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">PTH (Parathyroid Hormone):</h4>
-            <p className="text-sm">
-              Normal: 10-65 pg/mL. Intact PTH immunoassay. Interpret in context
-              of calcium level.
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>Primary Hyperparathyroidism:</strong> High Ca, High or
-                inappropriately normal PTH
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Secondary Hyperparathyroidism:</strong> Low/Normal Ca,
-                High PTH (response to hypocalcemia)
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Hypoparathyroidism:</strong> Low Ca, Low PTH
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Reproductive Hormones',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Testosterone:</h4>
-            <p className="text-sm">
-              Adult male: 300-1000 ng/dL. Adult female: 15-70 ng/dL. Immunoassay
-              adequate for adult males, but LC-MS/MS preferred for women and
-              children due to low concentrations.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-semibold">Estradiol:</h4>
-            <p className="text-sm">
-              Varies by menstrual cycle phase and menopause status. Immunoassays
-              common but can have specificity issues.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-semibold">hCG (Human Chorionic Gonadotropin):</h4>
-            <p className="text-sm">
-              Pregnancy test. Sandwich immunoassay. Positive: &gt;5 mIU/mL.
-              Doubles every 48-72 hours in early normal pregnancy.
-            </p>
-            <div className="bg-orange-50 dark:bg-orange-950/20 p-3 rounded-lg mt-2">
-              <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-                Hook Effect Warning:
-              </p>
-              <p className="text-sm mt-1">
-                Extremely high hCG (molar pregnancy, choriocarcinoma) can cause
-                falsely low or negative results due to hook effect in sandwich
-                immunoassays. If clinical suspicion high despite negative result,
-                perform dilution study.
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Vitamin D',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">25-OH Vitamin D:</h4>
-            <p className="text-sm">
-              Best marker of vitamin D status. Normal: &gt;30 ng/mL. Insufficiency:
-              20-30 ng/mL. Deficiency: &lt;20 ng/mL.
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>Methodology:</strong> Immunoassay or LC-MS/MS. LC-MS/MS
-                preferred as it measures both D2 and D3 forms separately and has
-                fewer interference issues.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">1,25-OH Vitamin D (Calcitriol):</h4>
-            <p className="text-sm">
-              Active form. NOT used to assess vitamin D status. Used in specific
-              clinical scenarios (granulomatous disease, CKD-MBD, vitamin D
-              metabolism disorders).
-            </p>
-          </div>
-        </div>
-      ),
-    },
-  ]
-
-  const keyConcepts = [
-    {
-      term: 'Diurnal Variation',
-      definition:
-        'Time-dependent fluctuation in hormone levels. Critical for cortisol, ACTH, testosterone. Timing of collection affects interpretation.',
-    },
-    {
-      term: 'Free vs Total Hormone',
-      definition:
-        'Free hormone is biologically active; total includes protein-bound fraction. Free measurements preferred when binding proteins are abnormal.',
-    },
-    {
-      term: 'Dynamic Testing',
-      definition:
-        'Stimulation or suppression tests that assess endocrine gland reserve or autonomous function. Examples: ACTH stim, dexamethasone suppression.',
-    },
-    {
-      term: 'Peptide Hormone Stability',
-      definition:
-        'Many peptide hormones (ACTH, PTH, insulin) are unstable and require specific pre-analytical handling (ice, rapid processing).',
-    },
-  ]
-
-  const clinicalPearls = [
-    'Low TSH with normal FT4 may indicate subclinical hyperthyroidism, but also seen in critical illness (euthyroid sick syndrome)',
-    'Always correct total calcium for albumin, or better yet, measure ionized calcium directly',
-    'ACTH specimen handling is critical - improper collection/processing causes falsely low results',
-    'LC-MS/MS is gold standard for testosterone in women and children due to immunoassay cross-reactivity at low levels',
-    'Biotin interference affects many immunoassays - ask about supplements when thyroid results don\'t match clinical picture',
-  ]
-
-  const pitfalls = [
-    'Using immunoassay testosterone results in women without understanding cross-reactivity limitations',
-    'Not considering time of day when interpreting cortisol results',
-    'Measuring 1,25-OH vitamin D instead of 25-OH vitamin D for nutritional assessment',
-    'Missing hook effect in hCG assays by not performing dilutions in high clinical suspicion cases',
-    'Interpreting total calcium without considering albumin level',
-    'Not ensuring proper pre-analytical handling for ACTH (ice, rapid processing)',
-  ]
-
   return (
-    <ModuleTemplate
+    <ClinicalLesson
       title="Endocrine Testing"
-      description="Hormone testing and endocrine function assessment"
+      description="Choose a hormone test by the suspected level of disease, collection time and assay."
       icon={<Dna className="h-12 w-12" />}
       sections={sections}
-      keyConcepts={keyConcepts}
-      clinicalPearls={clinicalPearls}
-      pitfalls={pitfalls}
+      checks={checks}
     />
   )
 }

@@ -1,264 +1,86 @@
-import { ModuleTemplate } from '@/components/ModuleTemplate'
 import { Microscope } from 'lucide-react'
+import { ModuleTemplate } from '@/components/ModuleTemplate'
+
+const sections = [
+  {
+    title: 'Connect the optical signal to concentration',
+    content: (
+      <div className="space-y-3">
+        <p>In a photometric assay, a reaction produces or consumes an absorbing species. At a fixed wavelength and path length, the Beer–Lambert relation is A = εcl, where A is absorbance, ε is molar absorptivity, c is concentration and l is path length. A twofold increase in concentration doubles absorbance within the linear range under these conditions.</p>
+        <p>Check the blank, calibration and reportable range. In a turbid specimen, particles scatter light. An unexpected signal can therefore arise from the sample itself. Follow the method’s interference and dilution procedures before reporting a concentration.</p>
+      </div>
+    ),
+  },
+  {
+    title: 'Compare direct and indirect sodium measurements',
+    content: (
+      <div className="space-y-3">
+        <p>An ion-selective electrode responds to ion activity. A direct ISE measures an undiluted sample, as on many blood gas analyzers. An indirect ISE dilutes a measured sample volume and assumes a usual water fraction. Markedly elevated lipids or proteins reduce that fraction and can yield a spuriously low indirect sodium.</p>
+        <p>For an unexpectedly low indirect sodium in a lipemic sample, compare a contemporaneous direct ISE result and measured serum osmolality. Normal osmolality supports isolated pseudohyponatremia. Hyperglycemia, by contrast, can cause hypertonic hyponatremia through a shift of water into the extracellular space. Both processes can coexist.</p>
+      </div>
+    ),
+  },
+  {
+    title: 'Recognize interference in an immunoassay',
+    content: (
+      <div className="space-y-3">
+        <p>In a typical competitive assay, patient analyte competes with a labeled reagent and increasing analyte reduces bound tracer signal. In a sandwich assay, capture and detection antibodies bind the same target. Signal normally rises with analyte within the measuring range.</p>
+        <p>At extremely high concentrations, a one-step sandwich assay can yield a falsely low result when excess antigen prevents sandwich formation. If a large pituitary mass and a modest prolactin result disagree, ask the laboratory about its validated dilution protocol to assess a high-dose hook effect.</p>
+      </div>
+    ),
+  },
+  {
+    title: 'Choose the method that resolves the uncertainty',
+    content: (
+      <ul className="list-disc space-y-3 pl-5">
+        <li><strong>LC–MS/MS.</strong> Liquid chromatography separates compounds before tandem mass spectrometry measures selected precursor and product ions. Coeluting matrix components can suppress or enhance ionization. Review retention time, ion ratios and internal-standard response when a result appears discordant.</li>
+        <li><strong>Protein electrophoresis.</strong> For suspected monoclonal gammopathy, serum protein electrophoresis and serum free light chains complement each other. Confirm a suspicious electrophoretic abnormality with serum immunofixation or an equivalently sensitive method. A narrow band alone cannot establish myeloma.</li>
+        <li><strong>Point-of-care glucose.</strong> Check specimen type and the device’s approved operating conditions. Severe dehydration, hematocrit extremes or certain drugs may affect readings. When symptoms and a meter disagree, seek prompt clinical assessment and confirm with an appropriate laboratory method.</li>
+      </ul>
+    ),
+  },
+]
+
+const checks = [
+  {
+    prompt: 'A visibly lipemic specimen has sodium 123 mmol/L by indirect ISE. Measured osmolality is 289 mOsm/kg and glucose is unremarkable. Which test most directly evaluates the discrepancy?',
+    choices: [
+      { text: 'Repeat the sample on the same indirect ISE', feedback: 'Repeating the same predilution method preserves the water-fraction assumption responsible for this bias.' },
+      { text: 'Estimate sodium from the triglyceride result alone', feedback: 'The lipid measurement does not establish the sodium activity or exclude a simultaneous disturbance.' },
+      { text: 'Measure a contemporaneous sample by direct ISE', feedback: 'Direct ISE avoids predilution. A normal direct sodium supports pseudohyponatremia from the reduced plasma-water fraction.' },
+    ],
+    answer: 2,
+  },
+  {
+    prompt: 'A patient with a large pituitary mass has a much lower prolactin than expected on a one-step sandwich assay. What should the laboratory do?',
+    choices: [
+      { text: 'Perform validated serial dilution and account for the dilution factors', feedback: 'With antigen excess, dilution can restore sandwich formation. A much higher dilution-corrected result supports a hook effect.' },
+      { text: 'Rule out a prolactin-secreting tumor from the undiluted value', feedback: 'Extreme antigen concentrations can produce a misleadingly low sandwich assay signal.' },
+      { text: 'Rerun the undiluted tube twice to exclude interference', feedback: 'Repeating the same assay under identical conditions can reproduce the interference.' },
+    ],
+    answer: 0,
+  },
+]
+
+const sources = [
+  { title: 'IUPAC Gold Book, Beer–Lambert law', url: 'https://goldbook.iupac.org/terms/view/B00626' },
+  { title: 'Aziz et al., sodium measurement and diagnosis of pseudohyponatremia', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10299669/' },
+  { title: 'ADLM, detecting and resolving immunoassay interference', url: 'https://myadlm.org/cln/articles/2015/october/how-to-detect-and-solve-immunoassay-interference' },
+  { title: 'Pituitary Society consensus on prolactin measurement in large pituitary tumors', url: 'https://www.nature.com/articles/s41574-023-00886-5' },
+  { title: 'ADLM, interference testing in LC–MS/MS', url: 'https://myadlm.org/cln/articles/2017/august/interference-testing-and-mitigation-in-liquid-chromatography-tandem-mass-spectrometry-assays' },
+  { title: 'CAP guideline on initial laboratory detection of monoclonal gammopathies', url: 'https://www.cap.org/wp-content/uploads/documents/monoclonal-gammopathies-summary-recommendations.pdf?download=true' },
+  { title: 'FDA, factors affecting glucose meter results', url: 'https://www.fda.gov/medical-devices/in-vitro-diagnostics/blood-glucose-monitoring-devices' },
+]
 
 export function Instrumentation() {
-  const sections = [
-    {
-      title: 'Spectrophotometry',
-      content: (
-        <div className="space-y-4">
-          <p>
-            Spectrophotometry measures the amount of light absorbed by a
-            solution at specific wavelengths, forming the basis for many
-            clinical chemistry assays.
-          </p>
-          <div className="bg-muted p-4 rounded-lg">
-            <h4 className="font-semibold mb-2">Beer-Lambert Law:</h4>
-            <p className="text-sm font-mono">A = ε × c × l</p>
-            <p className="text-sm mt-2">
-              Where: A = Absorbance, ε = Molar absorptivity, c = Concentration,
-              l = Path length
-            </p>
-          </div>
-          <div className="space-y-2 mt-4">
-            <h4 className="font-semibold">Applications:</h4>
-            <ul className="list-disc list-inside space-y-1 text-sm">
-              <li>Glucose (hexokinase method)</li>
-              <li>Total protein (biuret method)</li>
-              <li>Bilirubin (diazo reaction)</li>
-              <li>Creatinine (Jaffe reaction)</li>
-            </ul>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Ion-Selective Electrodes (ISE)',
-      content: (
-        <div className="space-y-4">
-          <p>
-            ISEs measure ion concentrations using selective membranes that
-            respond to specific ions, generating a voltage proportional to ion
-            activity.
-          </p>
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-semibold">Direct ISE:</h4>
-              <p className="text-sm">
-                Measures undiluted sample. More accurate in lipemic or
-                hyperproteinemic samples. Used for blood gas analyzers and
-                some chemistry analyzers.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold">Indirect ISE:</h4>
-              <p className="text-sm">
-                Sample is diluted before measurement. Susceptible to
-                pseudohyponatremia in hyperlipidemia or hyperproteinemia.
-                Common on automated chemistry analyzers.
-              </p>
-            </div>
-          </div>
-          <div className="bg-orange-50 dark:bg-orange-950/20 p-4 rounded-lg mt-4">
-            <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-              Clinical Note:
-            </p>
-            <p className="text-sm mt-1">
-              In severe hypertriglyceridemia (&gt;1500 mg/dL), indirect ISE may
-              report falsely low sodium due to excluded volume effect
-              (pseudohyponatremia), while direct ISE will report correct value.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Immunoassays',
-      content: (
-        <div className="space-y-4">
-          <p>
-            Immunoassays use antibody-antigen binding to detect and quantify
-            analytes. Widely used for hormones, proteins, and drugs.
-          </p>
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-semibold">Competitive Immunoassay:</h4>
-              <p className="text-sm">
-                Sample antigen competes with labeled antigen for limited
-                antibody binding sites. Signal is inversely proportional to
-                analyte concentration. Used for small molecules (T4, cortisol,
-                drugs).
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold">Sandwich (Non-competitive) Immunoassay:</h4>
-              <p className="text-sm">
-                Analyte captured between two antibodies. Signal is directly
-                proportional to analyte concentration. Used for large molecules
-                with multiple epitopes (TSH, troponin, hCG).
-              </p>
-            </div>
-          </div>
-          <div className="space-y-2 mt-4">
-            <h4 className="font-semibold">Detection Methods:</h4>
-            <ul className="list-disc list-inside space-y-1 text-sm">
-              <li>Chemiluminescence (most common)</li>
-              <li>Fluorescence (ELISA variants)</li>
-              <li>Enzyme-linked (traditional ELISA)</li>
-              <li>Electrochemiluminescence (ECL)</li>
-            </ul>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Mass Spectrometry',
-      content: (
-        <div className="space-y-4">
-          <p>
-            Mass spectrometry (MS) separates and identifies molecules based on
-            mass-to-charge ratio. Gold standard for many analytes requiring
-            high specificity.
-          </p>
-          <div className="space-y-2">
-            <h4 className="font-semibold">LC-MS/MS (Liquid Chromatography-Tandem MS):</h4>
-            <ul className="list-disc list-inside space-y-1 text-sm">
-              <li>Separates analytes by liquid chromatography</li>
-              <li>Ionizes molecules in mass spectrometer</li>
-              <li>Measures mass-to-charge ratios in tandem</li>
-              <li>Provides high sensitivity and specificity</li>
-            </ul>
-          </div>
-          <div className="space-y-2 mt-4">
-            <h4 className="font-semibold">Clinical Applications:</h4>
-            <ul className="list-disc list-inside space-y-1 text-sm">
-              <li>Vitamin D (25-OH vitamin D)</li>
-              <li>Testosterone (especially in women)</li>
-              <li>Immunosuppressants (tacrolimus, sirolimus)</li>
-              <li>Confirmatory toxicology testing</li>
-              <li>Newborn screening</li>
-            </ul>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Electrophoresis',
-      content: (
-        <div className="space-y-4">
-          <p>
-            Electrophoresis separates charged molecules (proteins, lipoproteins)
-            based on size and charge when subjected to an electric field.
-          </p>
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-semibold">Serum Protein Electrophoresis (SPEP):</h4>
-              <p className="text-sm">
-                Separates serum proteins into albumin, α1, α2, β, and γ
-                regions. Used to detect monoclonal gammopathies, inflammatory
-                states, and protein-losing conditions.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold">Lipoprotein Electrophoresis:</h4>
-              <p className="text-sm">
-                Separates lipoproteins (chylomicrons, VLDL, LDL, HDL) for
-                dyslipidemia phenotyping.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold">Hemoglobin Electrophoresis:</h4>
-              <p className="text-sm">
-                Identifies hemoglobin variants for diagnosing hemoglobinopathies
-                (sickle cell, thalassemia).
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Point-of-Care Testing (POCT)',
-      content: (
-        <div className="space-y-4">
-          <p>
-            POCT brings laboratory testing to the patient's bedside or clinic,
-            providing rapid results for immediate clinical decisions.
-          </p>
-          <div className="space-y-2">
-            <h4 className="font-semibold">Common POCT Devices:</h4>
-            <ul className="list-disc list-inside space-y-1 text-sm">
-              <li>Blood gas analyzers (pH, pCO₂, pO₂, electrolytes, lactate)</li>
-              <li>Glucose meters (capillary blood glucose)</li>
-              <li>Cardiac markers (troponin, BNP)</li>
-              <li>Coagulation meters (PT/INR)</li>
-              <li>HbA1c analyzers</li>
-              <li>Urinalysis dipsticks</li>
-            </ul>
-          </div>
-          <div className="bg-muted p-4 rounded-lg mt-4">
-            <h4 className="font-semibold mb-2">Quality Considerations:</h4>
-            <ul className="list-disc list-inside space-y-1 text-sm">
-              <li>Operator training and competency</li>
-              <li>Regular quality control</li>
-              <li>Environmental conditions (temperature, humidity)</li>
-              <li>Connectivity to laboratory information systems</li>
-              <li>Regulatory compliance (CLIA-waived vs moderate complexity)</li>
-            </ul>
-          </div>
-        </div>
-      ),
-    },
-  ]
-
-  const keyConcepts = [
-    {
-      term: 'Analytical Sensitivity',
-      definition:
-        'The minimum amount of analyte that can be reliably distinguished from zero (limit of detection).',
-    },
-    {
-      term: 'Analytical Specificity',
-      definition:
-        'The ability of a method to measure only the intended analyte without interference from other substances.',
-    },
-    {
-      term: 'Hook Effect',
-      definition:
-        'Falsely low results in immunoassays when antigen concentration is extremely high, saturating both capture and detection antibodies.',
-    },
-    {
-      term: 'Matrix Effect',
-      definition:
-        'Interference caused by components in the sample matrix that affect analyte measurement differently than calibrators.',
-    },
-  ]
-
-  const clinicalPearls = [
-    'Immunoassays are susceptible to cross-reactivity, heterophile antibodies, and biotin interference',
-    'Always consider the hook effect when immunoassay results don\'t match clinical picture - dilution studies can reveal this',
-    'LC-MS/MS is the gold standard for testosterone measurement in women and children due to superior sensitivity',
-    'Direct ISE avoids pseudohyponatremia but indirect ISE is more common on automated analyzers',
-    'Hemolysis interferes with spectrophotometric methods by absorbing light in visible spectrum',
-  ]
-
-  const pitfalls = [
-    'Assuming all immunoassays are equally specific - cross-reactivity varies by manufacturer',
-    'Not recognizing biotin interference in streptavidin-biotin immunoassays (many platforms)',
-    'Trusting grossly elevated immunoassay results without considering hook effect',
-    'Using POCT devices without proper quality control or operator training',
-    'Not understanding the difference between direct and indirect ISE when interpreting sodium results',
-  ]
-
   return (
     <ModuleTemplate
       title="Analytic Principles & Instrumentation"
-      description="Understanding how laboratory tests are performed"
+      description="Use the measurement principle to investigate a result that conflicts with the clinical picture."
       icon={<Microscope className="h-12 w-12" />}
       sections={sections}
-      keyConcepts={keyConcepts}
-      clinicalPearls={clinicalPearls}
-      pitfalls={pitfalls}
+      checks={checks}
+      sources={sources}
     />
   )
 }

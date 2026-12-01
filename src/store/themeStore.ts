@@ -1,29 +1,30 @@
 import { create } from 'zustand'
 
 type Theme = 'light' | 'dark'
+const preferenceKey = 'clinical-chem-theme'
 
-interface ThemeState {
-  theme: Theme
-  toggleTheme: () => void
-  setTheme: (theme: Theme) => void
+function initialTheme(): Theme {
+  try {
+    return window.localStorage.getItem(preferenceKey) === 'light' ? 'light' : 'dark'
+  } catch {
+    return 'dark'
+  }
 }
 
-export const useThemeStore = create<ThemeState>((set) => ({
-  theme: 'dark', // Default to dark mode as per requirements
-  toggleTheme: () =>
-    set((state) => {
-      const newTheme = state.theme === 'light' ? 'dark' : 'light'
-      document.documentElement.classList.toggle('dark', newTheme === 'dark')
-      return { theme: newTheme }
-    }),
-  setTheme: (theme) =>
-    set(() => {
-      document.documentElement.classList.toggle('dark', theme === 'dark')
-      return { theme }
-    }),
+function applyTheme(theme: Theme) {
+  document.documentElement.classList.toggle('dark', theme === 'dark')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#131b1b' : '#f7f6f2')
+}
+
+const theme = initialTheme()
+applyTheme(theme)
+
+export const useThemeStore = create<{ theme: Theme; toggleTheme: () => void }>((set) => ({
+  theme,
+  toggleTheme: () => set(state => {
+    const next = state.theme === 'light' ? 'dark' : 'light'
+    applyTheme(next)
+    try { window.localStorage.setItem(preferenceKey, next) } catch { /* Keep the current page usable when storage is unavailable. */ }
+    return { theme: next }
+  }),
 }))
-
-// Initialize theme on load
-if (typeof window !== 'undefined') {
-  document.documentElement.classList.add('dark')
-}
