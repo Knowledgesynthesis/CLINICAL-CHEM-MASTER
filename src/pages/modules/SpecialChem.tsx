@@ -1,253 +1,139 @@
-import { ModuleTemplate } from '@/components/ModuleTemplate'
 import { Pill } from 'lucide-react'
+import { ClinicalLesson } from '@/components/ClinicalLesson'
+import { clinicalSources as evidence } from '@/data/clinicalSources'
+
+const sections = [
+  {
+    title: "High-sensitivity cardiac troponin",
+    points: [
+      {
+        finding: "First result",
+        interpretation: "Compare cardiac troponin I or T with the assay’s sex-specific 99th percentile upper reference limit. A value above this limit indicates myocardial injury. Some patients with kidney disease or heart failure have persistent elevations.",
+      },
+      {
+        finding: "Repeat on the same assay",
+        interpretation: "Use the local validated chest-pain pathway, including its sampling interval and change criteria. A significant rise or fall with at least one value above the upper reference limit supports acute injury. The decision limits for one assay cannot be applied to another.",
+      },
+      {
+        finding: "When injury is an infarction",
+        interpretation: "For a patient assessed with serial biomarkers, myocardial infarction requires acute injury plus clinical evidence of ischemia, such as ischemic symptoms, new ischemic ECG changes or compatible imaging. Sepsis can cause acute injury without infarction.",
+      },
+    ],
+    sources: [evidence.mi, evidence.acs],
+  },
+  {
+    title: "Natriuretic peptides",
+    points: [
+      {
+        finding: "An adult with unexplained breathlessness",
+        interpretation: "BNP and NT-proBNP can help prioritize cardiac assessment and echocardiography. Apply the decision limits for the particular peptide and setting. Acute and chronic heart failure pathways use different thresholds.",
+      },
+      {
+        finding: "An unexpected NT-proBNP",
+        interpretation: "Kidney dysfunction can raise concentrations and obesity can lower them. An elevated result has several possible causes. The peptide concentration cannot classify heart failure by ejection fraction.",
+      },
+    ],
+    sources: [evidence.heartfailure],
+  },
+  {
+    title: "Circulating tumor markers",
+    points: [
+      {
+        finding: "Start with the clinical question",
+        interpretation: "Most circulating tumor markers have insufficient sensitivity or specificity for broad screening in asymptomatic people. For example, CA-125 may support monitoring in ovarian cancer and CEA in colorectal cancer. Benign disease can also raise these markers.",
+      },
+      {
+        finding: "Interpret a trend",
+        interpretation: "CA 19-9 can help monitor pancreatic cancer, AFP can help evaluate selected liver and germ-cell tumors, and PSA can contribute to prostate cancer assessment and monitoring. Interpret each in its disease-specific pathway. A solitary elevation cannot establish malignancy.",
+      },
+    ],
+    sources: [evidence.nci, evidence.markers],
+  },
+  {
+    title: "Monoclonal proteins",
+    points: [
+      {
+        finding: "Find a monoclonal protein",
+        interpretation: "For suspected monoclonal gammopathy, start with serum protein electrophoresis (SPEP) and serum free light chains. A narrow band may represent one clone. Normal SPEP alone can miss light-chain disease.",
+      },
+      {
+        finding: "Identify what produced the band",
+        interpretation: "Follow a suspicious band or abnormal free light-chain ratio with serum immunofixation or an equivalent method. Immunofixation types the protein. The presence of a monoclonal protein by itself cannot distinguish myeloma from a monoclonal gammopathy of undetermined significance.",
+      },
+      {
+        finding: "When AL amyloidosis is suspected",
+        interpretation: "Include serum and urine immunofixation with SPEP and serum free light chains at initial assessment. Even a small clone may produce clinically important light chains.",
+      },
+    ],
+    sources: [evidence.bands],
+  },
+  {
+    title: "Inflammation, perfusion and ammonia",
+    points: [
+      {
+        finding: "Lactate and CRP",
+        interpretation: "Measure lactate in suspected sepsis and interpret an elevation with perfusion, illness severity and the trend. CRP rises with inflammation of many causes and cannot identify the pathogen or infection site.",
+      },
+      {
+        finding: "Procalcitonin",
+        interpretation: "The 2026 Surviving Sepsis Campaign favors clinical evaluation to decide when to start antimicrobials. With adequate source control and uncertainty about duration, procalcitonin plus clinical assessment can inform discontinuation.",
+      },
+      {
+        finding: "Ammonia in cirrhosis",
+        interpretation: "Hepatic encephalopathy is a clinical diagnosis. A raised ammonia alone cannot establish it or grade its severity. A normal value prompts reassessment. Verify specimen handling against the local method because collection and processing can change the result.",
+      },
+    ],
+    sources: [evidence.sepsis, evidence.hcrp, evidence.ammonia],
+  },
+]
+
+const checks = [
+  {
+    prompt: "A patient with sepsis has a significant rise in hs-cTn above the sex-specific 99th percentile. There is no ischemic evidence so far. What can the results establish?",
+    choices: [
+      {
+        text: "Acute myocardial injury",
+        feedback: "The serial pattern supports acute injury. Investigate its cause and look for ischemic evidence before assigning infarction.",
+      },
+      {
+        text: "Confirmed myocardial infarction",
+        feedback: "A change in troponin is insufficient to establish myocardial ischemia.",
+      },
+      {
+        text: "Chronic myocardial injury",
+        feedback: "A significant rise or fall points to an acute component. Chronic injury is more consistent with persistently elevated, relatively stable values.",
+      },
+    ],
+    answer: 0,
+  },
+  {
+    prompt: "SPEP shows no discrete band, but AL amyloidosis is suspected. Which tests complete the initial protein evaluation?",
+    choices: [
+      {
+        text: "Repeat total serum protein alone",
+        feedback: "Total protein can be unremarkable despite a clinically important small clone.",
+      },
+      {
+        text: "Quantitative IgG alone",
+        feedback: "An IgG concentration cannot detect all free light-chain disorders or type a monoclonal protein.",
+      },
+      {
+        text: "Serum free light chains and serum and urine immunofixation",
+        feedback: "This combination with SPEP improves detection of small monoclonal proteins in suspected AL amyloidosis.",
+      },
+    ],
+    answer: 2,
+  },
+]
 
 export function SpecialChem() {
-  const sections = [
-    {
-      title: 'Cardiac Biomarkers',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Troponin (High-Sensitivity):</h4>
-            <p className="text-sm">
-              Gold standard for myocardial injury. Highly sensitive and specific
-              for cardiac muscle. High-sensitivity assays detect lower
-              concentrations.
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>Troponin I vs Troponin T:</strong> Different cutoffs and
-                assays by manufacturer. Not interchangeable. Troponin T has more
-                standardization across platforms.
-              </p>
-              <p className="text-sm mt-2">
-                <strong>Kinetics:</strong> Rises 3-4 hours post-MI, peaks 12-48
-                hours, remains elevated 7-14 days. Serial measurements (0 and
-                3-6 hours) improve sensitivity for acute MI.
-              </p>
-            </div>
-            <div className="bg-orange-50 dark:bg-orange-950/20 p-3 rounded-lg mt-4">
-              <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-                Troponin Elevation ≠ MI:
-              </p>
-              <p className="text-sm mt-1">
-                Also elevated in: Renal failure, PE, myocarditis, sepsis, heart
-                failure, cardiac procedures. Magnitude and delta help distinguish
-                acute MI from chronic elevation.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">BNP / NT-proBNP:</h4>
-            <p className="text-sm">
-              Brain natriuretic peptide. Released by ventricles in response to
-              stretch. Used for heart failure diagnosis and prognosis.
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>BNP:</strong> Active hormone, shorter half-life
-              </p>
-              <p className="text-sm mt-1">
-                <strong>NT-proBNP:</strong> Inactive fragment, longer half-life,
-                higher in renal failure
-              </p>
-              <p className="text-sm mt-2">
-                Not interchangeable - different cutoffs. Age, renal function,
-                obesity affect interpretation.
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Tumor Markers',
-      content: (
-        <div className="space-y-4">
-          <p className="text-sm italic">
-            Tumor markers are generally NOT used for screening in asymptomatic
-            individuals. Used for monitoring disease burden and treatment
-            response in diagnosed malignancies.
-          </p>
-          <div className="space-y-3 mt-4">
-            <div>
-              <h4 className="font-semibold">PSA (Prostate-Specific Antigen):</h4>
-              <p className="text-sm">
-                Monitoring for prostate cancer. Also elevated in BPH, prostatitis.
-                Free PSA/Total PSA ratio helps distinguish benign from malignant.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold">CEA (Carcinoembryonic Antigen):</h4>
-              <p className="text-sm">
-                Monitoring colorectal cancer. Also elevated in other GI
-                malignancies, smoking, inflammatory bowel disease.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold">CA 19-9:</h4>
-              <p className="text-sm">
-                Pancreatic and biliary cancers. Absent in Lewis antigen-negative
-                individuals (5-10% of population).
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold">CA 125:</h4>
-              <p className="text-sm">
-                Ovarian cancer monitoring. Also elevated in other conditions
-                (endometriosis, menstruation, liver disease).
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold">AFP (Alpha-Fetoprotein):</h4>
-              <p className="text-sm">
-                Hepatocellular carcinoma, germ cell tumors. Also elevated in
-                pregnancy, hepatitis.
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Proteins & Immunoglobulins',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Total Protein & Albumin:</h4>
-            <p className="text-sm">
-              Total protein: 6.0-8.0 g/dL. Albumin: 3.5-5.0 g/dL. Globulin
-              (calculated) = Total - Albumin.
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>A/G Ratio:</strong> Normally &gt;1. Reversed (&lt;1) in
-                multiple myeloma, chronic inflammation, cirrhosis.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">SPEP (Serum Protein Electrophoresis):</h4>
-            <p className="text-sm">
-              Separates proteins into albumin, α1, α2, β, γ regions. Detects
-              monoclonal gammopathies (M-spike), inflammatory patterns,
-              hypogammaglobulinemia.
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>M-Spike:</strong> Narrow spike in γ or β region indicates
-                monoclonal protein. Follow-up with immunofixation to identify
-                immunoglobulin type (IgG, IgA, IgM, κ, λ).
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Quantitative Immunoglobulins:</h4>
-            <p className="text-sm">
-              IgG, IgA, IgM measured by nephelometry or turbidimetry. Used to
-              quantify monoclonal proteins and assess humoral immunity.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Special Analytes',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Lactate:</h4>
-            <p className="text-sm">
-              Normal: 0.5-2.2 mmol/L. Marker of tissue hypoxia and sepsis.
-              Pre-analytical concerns: Specimen on ice, rapid processing. Fist
-              clenching, tourniquet use can elevate.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-semibold">Ammonia:</h4>
-            <p className="text-sm">
-              Normal: 15-45 μg/dL. Elevated in hepatic encephalopathy, urea
-              cycle defects. Extremely pre-analytically sensitive: Ice, rapid
-              processing essential. Avoid hemolysis and delay in processing.
-            </p>
-            <div className="bg-orange-50 dark:bg-orange-950/20 p-3 rounded-lg mt-2">
-              <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-                Ammonia is highly unstable!
-              </p>
-              <p className="text-sm mt-1">
-                Rises rapidly at room temperature due to amino acid deamination
-                and RBC metabolism. Must be on ice and analyzed within 15 minutes.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">CRP (C-Reactive Protein):</h4>
-            <p className="text-sm">
-              Acute phase reactant. Rises rapidly with inflammation/infection.
-              High-sensitivity CRP (hs-CRP) used for cardiac risk stratification.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-semibold">Procalcitonin:</h4>
-            <p className="text-sm">
-              Marker of bacterial infection/sepsis. More specific than CRP for
-              bacterial vs viral infection. Used to guide antibiotic therapy.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-  ]
-
-  const keyConcepts = [
-    {
-      term: 'M-Spike (Monoclonal Spike)',
-      definition:
-        'Narrow, homogeneous band on SPEP indicating monoclonal protein production (myeloma, MGUS, lymphoma). Requires immunofixation for characterization.',
-    },
-    {
-      term: 'Nephelometry',
-      definition:
-        'Light scattering technique to measure protein concentration. Used for immunoglobulins, complement, CRP. Measures light scattered at angle.',
-    },
-    {
-      term: 'Turbidimetry',
-      definition:
-        'Measures decrease in transmitted light due to particle formation. Similar to nephelometry. Used for immunoglobulin quantification.',
-    },
-    {
-      term: 'Hook Effect',
-      definition:
-        'Falsely low immunoassay results when analyte concentration exceeds assay range, saturating antibodies. Common with hCG, troponin, tumor markers.',
-    },
-  ]
-
-  const clinicalPearls = [
-    'High-sensitivity troponin requires clinical context - small elevations occur in many conditions beyond MI',
-    'Serial troponins (0 and 3-6 hr) with rising delta are more specific for acute MI than single value',
-    'Ammonia and lactate specimens are extremely time-sensitive - delay causes falsely elevated results',
-    'M-spike on SPEP always requires immunofixation to characterize the monoclonal protein',
-    'Tumor markers should NOT be used for screening - intended for monitoring known malignancies',
-  ]
-
-  const pitfalls = [
-    'Assuming any troponin elevation equals MI - consider renal failure, PE, sepsis, chronic elevation',
-    'Not ensuring rapid ice-bath processing for ammonia and lactate',
-    'Using tumor markers for screening asymptomatic patients',
-    'Missing hook effect in very high tumor marker or hCG levels',
-    'Interpreting BNP without considering age, renal function, and obesity',
-    'Not following up abnormal SPEP with immunofixation',
-  ]
-
   return (
-    <ModuleTemplate
+    <ClinicalLesson
       title="Special Chemistry Topics"
-      description="Cardiac markers, tumor markers, and specialized testing"
+      description="Distinguish tissue injury from disease, choose follow-up tests, and interpret serial biomarkers."
       icon={<Pill className="h-12 w-12" />}
       sections={sections}
-      keyConcepts={keyConcepts}
-      clinicalPearls={clinicalPearls}
-      pitfalls={pitfalls}
+      checks={checks}
     />
   )
 }

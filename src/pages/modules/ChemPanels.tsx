@@ -1,346 +1,147 @@
-import { ModuleTemplate } from '@/components/ModuleTemplate'
 import { Activity } from 'lucide-react'
+import { ClinicalLesson } from '@/components/ClinicalLesson'
+import { clinicalSources as evidence } from '@/data/clinicalSources'
+
+const sections = [
+  {
+    title: "Electrolytes and acid–base balance",
+    points: [
+      {
+        finding: "Low sodium",
+        interpretation: "Check measured serum osmolality and glucose. Hyperglycemia draws water into the extracellular space and can lower sodium despite increased tonicity. Marked lipemia or excess protein can cause a falsely low sodium with an indirect ion-selective electrode. Compare a direct-electrode result when you suspect this artifact.",
+      },
+      {
+        finding: "High potassium",
+        interpretation: "Check for hemolysis, delayed separation and a difficult draw. A very high platelet count can raise serum potassium during clotting. For a critical value, alert the clinical team promptly and arrange an appropriate fresh specimen in parallel. A normal ECG cannot exclude dangerous hyperkalemia.",
+      },
+      {
+        finding: "Calculate the anion gap",
+        interpretation: "Using mmol/L throughout, subtract chloride and bicarbonate (approximated by chemistry total CO₂) from sodium. With sodium 140, chloride 104 and total CO₂ 15, the gap is 21 mmol/L. Compare it with the laboratory’s interval. Low albumin lowers the gap and can conceal an increase in unmeasured anions.",
+      },
+    ],
+    sources: [evidence.hypona, evidence.kplus, evidence.anion],
+  },
+  {
+    title: "Kidney function and urine albumin",
+    points: [
+      {
+        finding: "A new low eGFR",
+        interpretation: "Compare creatinine with its baseline and check the sampling dates. An abrupt rise can reflect acute kidney injury. Creatinine-based estimates are less reliable while creatinine is changing. Muscle mass also affects creatinine independently of filtration.",
+      },
+      {
+        finding: "Establish chronicity and risk",
+        interpretation: "Chronic kidney disease (CKD) requires evidence of kidney damage or reduced function for at least three months. Classify established CKD by cause, GFR category and urine albumin-to-creatinine ratio (ACR). An eGFR of 72 mL/min/1.73 m² alone does not establish CKD.",
+      },
+      {
+        finding: "Choose the filtration estimate",
+        interpretation: "Use a validated race-free equation. KDIGO recommends combining creatinine and cystatin C when available to assign the adult GFR category. When a treatment decision depends on GFR and the estimate may be inaccurate, discuss further assessment.",
+      },
+    ],
+    sources: [evidence.kdigo],
+  },
+  {
+    title: "Liver injury and cholestasis",
+    points: [
+      {
+        finding: "Read enzymes relative to their upper limits",
+        interpretation: "A disproportionate rise in ALT and AST suggests hepatocellular injury. A disproportionate alkaline phosphatase (ALP) rise suggests cholestasis if the source is hepatic. With isolated ALP elevation, an elevated GGT supports a hepatic source. Bone can also contribute ALP.",
+      },
+      {
+        finding: "Separate injury, excretion and synthesis",
+        interpretation: "Fractionate an elevated total bilirubin. Predominantly conjugated bilirubin points toward hepatocellular disease or impaired bile flow. Albumin and prothrombin time/INR help assess synthesis, but nutrition, protein losses, vitamin K status and anticoagulation can affect interpretation.",
+      },
+      {
+        finding: "Work a pattern",
+        interpretation: "ALT 320 U/L (upper limit 40) is eight times its upper limit. ALP 150 U/L (upper limit 120) is 1.25 times its upper limit. The R value is 8 ÷ 1.25 = 6.4, a hepatocellular pattern. Review medications and the clinical history to investigate the cause.",
+      },
+    ],
+    sources: [evidence.hep, evidence.hepnew],
+  },
+  {
+    title: "Lipids and calculated LDL cholesterol",
+    points: [
+      {
+        finding: "Collection",
+        interpretation: "A fasting or nonfasting lipid profile is suitable for baseline assessment. The 2026 ACC/AHA guideline recommends a fasting profile when nonfasting triglycerides are ≥400 mg/dL (≥4.5 mmol/L) or a triglyceride disorder is suspected.",
+      },
+      {
+        finding: "Calculation",
+        interpretation: "Non-HDL cholesterol equals total cholesterol minus HDL cholesterol and includes cholesterol carried in atherogenic particles. For total cholesterol 230 mg/dL and HDL 45 mg/dL, non-HDL cholesterol is 185 mg/dL.",
+      },
+      {
+        finding: "Method and goal",
+        interpretation: "Check which LDL equation the laboratory uses and its validated triglyceride range. The 2026 guideline favors Martin/Hopkins or Sampson/NIH equations over Friedewald for routine LDL estimation. LDL and non-HDL goals depend on cardiovascular risk.",
+      },
+    ],
+    sources: [evidence.lipid],
+  },
+  {
+    title: "Glucose and HbA1c in nonpregnant adults",
+    points: [
+      {
+        finding: "Diagnostic cutoffs",
+        interpretation: "ADA criteria include fasting plasma glucose ≥126 mg/dL (7.0 mmol/L) after at least eight hours without calories, 2-hour plasma glucose ≥200 mg/dL (11.1 mmol/L) during a 75-g oral glucose tolerance test, or standardized HbA1c ≥6.5% (48 mmol/mol). Random plasma glucose ≥200 mg/dL is diagnostic with classic hyperglycemic symptoms or a hyperglycemic crisis.",
+      },
+      {
+        finding: "Confirmation",
+        interpretation: "Without unequivocal hyperglycemia, obtain two abnormal results. They may be two different qualifying tests from one draw or abnormal results on separate occasions. If two tests disagree, repeat the one above its diagnostic threshold and investigate interference.",
+      },
+      {
+        finding: "Two ways to miss diabetes",
+        interpretation: "Blood cells consume glucose after collection. Separate plasma promptly or use a validated rapid glycolysis inhibitor. Fluoride alone acts too slowly for early protection. Recent blood loss or transfusion can make HbA1c discordant with glucose. Use plasma glucose criteria when red-cell turnover alters the relationship.",
+      },
+    ],
+    sources: [evidence.diab, evidence.gly],
+  },
+]
+
+const checks = [
+  {
+    prompt: "An adult has an eGFR of 54 mL/min/1.73 m² on a first visit. Which information best distinguishes CKD from a recent change?",
+    choices: [
+      {
+        text: "The fasting status on this draw",
+        feedback: "Fasting status does not establish the required duration of a kidney abnormality.",
+      },
+      {
+        text: "Earlier results or other evidence of at least three months of abnormality, plus a urine ACR",
+        feedback: "Chronicity separates CKD from an acute change. ACR also detects kidney damage and helps classify risk.",
+      },
+      {
+        text: "The patient’s race",
+        feedback: "Validated race-free equations estimate GFR. Race does not establish chronicity.",
+      },
+    ],
+    answer: 1,
+  },
+  {
+    prompt: "An asymptomatic adult’s fasting plasma glucose is 128 mg/dL and HbA1c is 6.1%. What should happen next?",
+    choices: [
+      {
+        text: "Repeat the fasting plasma glucose promptly",
+        feedback: "The fasting value exceeds 126 mg/dL. With discordant tests and no unequivocal hyperglycemia, confirm the test that crossed its threshold.",
+      },
+      {
+        text: "Average the two results",
+        feedback: "These tests use different units, time windows and diagnostic cutoffs.",
+      },
+      {
+        text: "Call diabetes excluded because HbA1c is below 6.5%",
+        feedback: "The HbA1c result does not cancel the abnormal glucose result.",
+      },
+    ],
+    answer: 0,
+  },
+]
 
 export function ChemPanels() {
-  const sections = [
-    {
-      title: 'Electrolytes',
-      content: (
-        <div className="space-y-4">
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-semibold">Sodium (Na⁺):</h4>
-              <p className="text-sm">
-                Normal: 135-145 mEq/L. Major extracellular cation. Regulates
-                water balance and osmolality.
-              </p>
-              <div className="bg-muted p-3 rounded-lg mt-2">
-                <p className="text-sm">
-                  <strong>Hyponatremia:</strong> Consider osmolality (hypotonic,
-                  isotonic, hypertonic), volume status, and urine sodium/osmolality.
-                  Pseudohyponatremia with indirect ISE in hyperlipidemia/hyperproteinemia.
-                </p>
-                <p className="text-sm mt-2">
-                  <strong>Hypernatremia:</strong> Always hypertonic. Usually
-                  indicates water deficit relative to sodium.
-                </p>
-              </div>
-            </div>
-            <div>
-              <h4 className="font-semibold">Potassium (K⁺):</h4>
-              <p className="text-sm">
-                Normal: 3.5-5.0 mEq/L. Major intracellular cation. Critical for
-                cardiac and neuromuscular function.
-              </p>
-              <div className="bg-orange-50 dark:bg-orange-950/20 p-3 rounded-lg mt-2">
-                <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-                  Hemolysis elevates measured potassium!
-                </p>
-                <p className="text-sm mt-1">
-                  In vitro hemolysis releases intracellular K⁺. Check hemolysis
-                  index. Pseudohyperkalemia also from thrombocytosis,
-                  leukocytosis, delayed processing.
-                </p>
-              </div>
-            </div>
-            <div>
-              <h4 className="font-semibold">Chloride (Cl⁻):</h4>
-              <p className="text-sm">
-                Normal: 98-107 mEq/L. Major extracellular anion. Follows sodium
-                in most conditions.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold">Bicarbonate (HCO₃⁻/CO₂):</h4>
-              <p className="text-sm">
-                Normal: 22-29 mEq/L. Reflects metabolic component of acid-base
-                balance. "CO₂" on chemistry panel = total CO₂ ≈ HCO₃⁻.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Anion Gap:</h4>
-            <p className="text-sm">AG = Na⁺ - (Cl⁻ + HCO₃⁻). Normal: 8-12 mEq/L.</p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>Elevated AG acidosis:</strong> MUDPILES - Methanol, Uremia,
-                DKA, Propylene glycol, Iron/Isoniazid, Lactic acidosis, Ethylene
-                glycol, Salicylates
-              </p>
-              <p className="text-sm mt-2">
-                <strong>Normal AG acidosis:</strong> GI bicarbonate loss (diarrhea),
-                RTA, early renal failure
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Renal Function',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Creatinine:</h4>
-            <p className="text-sm">
-              Normal: 0.7-1.3 mg/dL (varies by muscle mass, age, sex). Product
-              of muscle metabolism. Filtered by glomerulus, minimal tubular
-              secretion.
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>Jaffe reaction:</strong> Alkaline picrate method.
-                Subject to interference from ketones, bilirubin, proteins.
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Enzymatic methods:</strong> More specific, less interference.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Blood Urea Nitrogen (BUN):</h4>
-            <p className="text-sm">
-              Normal: 7-20 mg/dL. End product of protein metabolism. Affected
-              by protein intake, hydration, GI bleeding.
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>BUN/Creatinine ratio:</strong> Normal 10-20:1.
-              </p>
-              <p className="text-sm mt-1">
-                Elevated ratio (&gt;20): Prerenal azotemia, GI bleeding, high protein
-                intake, catabolic states
-              </p>
-              <p className="text-sm mt-1">
-                Low ratio (&lt;10): Liver disease, malnutrition, overhydration
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Estimated GFR (eGFR):</h4>
-            <p className="text-sm">
-              Calculated from creatinine, age, sex, race. CKD-EPI and MDRD
-              equations most common. Stages CKD from 1-5 based on eGFR.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Liver Function',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Aminotransferases:</h4>
-            <div className="space-y-2 mt-2">
-              <p className="text-sm">
-                <strong>AST (Aspartate Aminotransferase):</strong> Normal 10-40 U/L.
-                Found in liver, heart, muscle, kidney, RBCs. Less specific for liver.
-              </p>
-              <p className="text-sm">
-                <strong>ALT (Alanine Aminotransferase):</strong> Normal 7-56 U/L.
-                More specific for hepatocellular injury.
-              </p>
-            </div>
-            <div className="bg-orange-50 dark:bg-orange-950/20 p-3 rounded-lg mt-2">
-              <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-                Hemolysis falsely elevates AST!
-              </p>
-              <p className="text-sm mt-1">
-                RBCs contain AST but not ALT. Hemolyzed specimen will show
-                elevated AST with normal or mildly elevated ALT.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Alkaline Phosphatase (ALP):</h4>
-            <p className="text-sm">
-              Normal: 40-150 U/L. Found in liver (biliary epithelium), bone,
-              intestine, placenta. Elevated in cholestatic liver disease and
-              bone disorders.
-            </p>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Bilirubin:</h4>
-            <div className="space-y-2 mt-2">
-              <p className="text-sm">
-                <strong>Total Bilirubin:</strong> Normal 0.1-1.2 mg/dL
-              </p>
-              <p className="text-sm">
-                <strong>Direct (Conjugated):</strong> Normal 0-0.3 mg/dL.
-                Water-soluble, excreted in bile.
-              </p>
-              <p className="text-sm">
-                <strong>Indirect (Unconjugated):</strong> Total - Direct.
-                Lipid-soluble, bound to albumin.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">GGT (Gamma-Glutamyl Transferase):</h4>
-            <p className="text-sm">
-              Normal: 9-48 U/L. Confirms hepatic source of elevated ALP.
-              Sensitive to alcohol use.
-            </p>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Hepatic Injury Patterns:</h4>
-            <div className="bg-muted p-3 rounded-lg">
-              <p className="text-sm">
-                <strong>Hepatocellular:</strong> AST/ALT &gt;&gt; ALP (ALT
-                predominance)
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Cholestatic:</strong> ALP &gt;&gt; AST/ALT (ALP/GGT elevated)
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Mixed:</strong> Both AST/ALT and ALP elevated proportionally
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Lipids',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Total Cholesterol:</h4>
-            <p className="text-sm">
-              Desirable: &lt;200 mg/dL. Measured enzymatically. Requires fasting
-              for accurate interpretation with other lipids.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-semibold">HDL Cholesterol:</h4>
-            <p className="text-sm">
-              Desirable: &gt;40 mg/dL (men), &gt;50 mg/dL (women). "Good
-              cholesterol." Can be measured directly (non-fasting OK).
-            </p>
-          </div>
-          <div>
-            <h4 className="font-semibold">LDL Cholesterol:</h4>
-            <p className="text-sm">
-              Optimal: &lt;100 mg/dL. Typically calculated (Friedewald equation)
-              or measured directly.
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm font-mono">
-                LDL = Total Chol - HDL - (TG/5)
-              </p>
-              <p className="text-sm mt-2">
-                <strong>Note:</strong> Friedewald invalid if TG &gt;400 mg/dL or
-                non-fasting. Use direct LDL in these cases.
-              </p>
-            </div>
-          </div>
-          <div>
-            <h4 className="font-semibold">Triglycerides:</h4>
-            <p className="text-sm">
-              Normal: &lt;150 mg/dL. Requires fasting (12-14 hours). Elevated
-              in metabolic syndrome, diabetes, alcohol use.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Glucose Metabolism',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Glucose:</h4>
-            <p className="text-sm">
-              Fasting: 70-99 mg/dL. Random: &lt;140 mg/dL. Diabetes: Fasting ≥126
-              or random ≥200 mg/dL.
-            </p>
-            <div className="bg-muted p-3 rounded-lg mt-2">
-              <p className="text-sm">
-                <strong>Hexokinase method:</strong> Reference method, highly specific.
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Glucose oxidase:</strong> Common alternative, subject to
-                interference from ascorbic acid.
-              </p>
-              <p className="text-sm mt-1">
-                <strong>Gray-top tube:</strong> Contains fluoride (glycolysis
-                inhibitor) and oxalate (anticoagulant). Prevents glucose consumption
-                by cells during storage.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h4 className="font-semibold">Hemoglobin A1c (HbA1c):</h4>
-            <p className="text-sm">
-              Normal: &lt;5.7%. Prediabetes: 5.7-6.4%. Diabetes: ≥6.5%. Reflects
-              average glucose over 2-3 months (RBC lifespan).
-            </p>
-            <div className="bg-orange-50 dark:bg-orange-950/20 p-3 rounded-lg mt-2">
-              <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-                Interference Alert:
-              </p>
-              <p className="text-sm mt-1">
-                Hemoglobin variants (HbS, HbC), hemolytic anemia, blood transfusion,
-                iron deficiency can affect HbA1c results. Consider alternative
-                glycemic markers (fructosamine, glycated albumin) in these situations.
-              </p>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-  ]
-
-  const keyConcepts = [
-    {
-      term: 'Osmolality',
-      definition:
-        'Concentration of osmotically active particles. Calculated: 2(Na) + Glucose/18 + BUN/2.8. Normal: 275-295 mOsm/kg.',
-    },
-    {
-      term: 'Osmolal Gap',
-      definition:
-        'Difference between measured and calculated osmolality. Elevated in presence of unmeasured osmoles (ethanol, methanol, ethylene glycol).',
-    },
-    {
-      term: 'Delta-Delta',
-      definition:
-        'In high anion gap acidosis, compares change in anion gap to change in bicarbonate to identify mixed acid-base disorders.',
-    },
-    {
-      term: 'Friedewald Equation',
-      definition:
-        'Calculates LDL cholesterol: LDL = Total Chol - HDL - (TG/5). Invalid if TG >400 mg/dL.',
-    },
-  ]
-
-  const clinicalPearls = [
-    'Always check hemolysis index before interpreting potassium - hemolysis is the most common cause of pseudohyperkalemia',
-    'AST elevation out of proportion to ALT suggests non-hepatic source or alcoholic liver disease (AST:ALT ratio >2)',
-    'Isolated ALP elevation requires fractionation or GGT to determine if hepatic or bone source',
-    'Marked hypertriglyceridemia (>1500 mg/dL) can cause pseudohyponatremia with indirect ISE',
-    'HbA1c unreliable in hemolytic anemia, hemoglobinopathies, or recent transfusion',
-  ]
-
-  const pitfalls = [
-    'Reporting elevated potassium from hemolyzed specimen without retest',
-    'Using Friedewald equation when triglycerides >400 mg/dL',
-    'Not recognizing that non-fasting samples affect triglycerides and calculated LDL',
-    'Assuming all hyponatremia is hypotonic - always consider osmolality',
-    'Missing pseudohyperkalemia from thrombocytosis or leukocytosis',
-    'Interpreting BUN alone without creatinine and clinical context',
-  ]
-
   return (
-    <ModuleTemplate
+    <ClinicalLesson
       title="Core Chemistry Panels"
-      description="Essential chemistry tests and their clinical interpretation"
+      description="Interpret a chemistry panel using the specimen, the assay, and the patient’s prior results."
       icon={<Activity className="h-12 w-12" />}
       sections={sections}
-      keyConcepts={keyConcepts}
-      clinicalPearls={clinicalPearls}
-      pitfalls={pitfalls}
+      checks={checks}
     />
   )
 }

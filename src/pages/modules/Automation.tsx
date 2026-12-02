@@ -1,264 +1,83 @@
-import { ModuleTemplate } from '@/components/ModuleTemplate'
 import { Cog } from 'lucide-react'
+import { ModuleTemplate } from '@/components/ModuleTemplate'
+
+const sections = [
+  {
+    title: 'Trace an order from collection to reporting',
+    content: (
+      <div className="space-y-3">
+        <p>The laboratory information system (LIS) links an order, patient and specimen accession. A track can route the barcoded tube through processing and analysis. A bidirectional interface sends orders to the analyzer and returns results, units and flags. Middleware may apply rules before the LIS releases a result to the patient record.</p>
+        <p>To investigate a missing result, trace the accession at each handoff. Check the analyzer output, interface queue, LIS status and final chart display. Confirm that the receiving system preserved the unit, decimal precision, flags and identity.</p>
+      </div>
+    ),
+  },
+  {
+    title: 'Decide what can be released automatically',
+    content: (
+      <div className="space-y-3">
+        <p>Autoverification uses validated rules to decide whether a result can be released without manual review. The rules can check required data, control status, instrument flags, interference limits, measuring range and change from a previous result. A delta check flags a change for investigation. It can detect genuine clinical deterioration as well as a specimen mix-up.</p>
+        <p>Before deployment, challenge the rule with values below, at and above each boundary. Include missing flags, incompatible units, simultaneous failures and patients without a prior result. Trace the expected hold or release into the final record, then repeat relevant checks after changes.</p>
+        <p>In an exception queue, display the failed criterion, who owns follow-up and how to escalate. Monitor how long exceptions wait alongside the fraction released automatically. A high release rate alone says little about missed errors or timely care.</p>
+      </div>
+    ),
+  },
+  {
+    title: 'Separate reflex tests from critical alerts',
+    content: (
+      <div className="space-y-3">
+        <p>A reflex rule orders a defined follow-up test when specified criteria are met. For adults with suspected primary thyroid dysfunction, NICE advises considering TSH first. A high TSH prompts FT4, while a low TSH prompts both FT4 and FT3 in the same sample. Suspected pituitary disease calls for TSH and FT4 together from the start.</p>
+        <p>A critical alert has a different endpoint. Use the locally agreed limits, recipient and escalation path. A valid result can appear in the chart before anyone has acknowledged the alert. Track acknowledgment and unresolved alerts regardless of how the result was released.</p>
+      </div>
+    ),
+  },
+  {
+    title: 'Recover when the interface is down',
+    content: (
+      <div className="space-y-3">
+        <p>Use the laboratory’s downtime procedure to identify specimens, communicate urgent results and document the recipient and time. At restoration, reconcile pending orders and results against the downtime record. Check for missing, duplicate or mismatched reports before closing the incident.</p>
+        <p>For an erroneous issued result, promptly notify the authorized recipient and issue a corrected report. Preserve both original and corrected versions. Overwriting the original removes the evidence needed to determine who received which result.</p>
+      </div>
+    ),
+  },
+]
+
+const checks = [
+  {
+    prompt: 'Your local rule holds a result when the hemolysis index is at or above 100 (instrument-specific units). Which validation set best checks the boundary and failure handling?',
+    choices: [
+      { text: '99, 100, 101 and a missing index, with expected dispositions recorded', feedback: '99 passes this individual rule. Both 100 and 101 must hold. Challenge a missing required index separately and verify the expected hold in the final system.' },
+      { text: 'Two routine samples well below 100', feedback: 'These test only a passing path. They cannot detect a comparison implemented as greater than instead of greater than or equal.' },
+      { text: 'Only a specimen with an index of 150', feedback: 'A clearly excessive value tests one failure but misses the exact boundary and missing-data behavior.' },
+    ],
+    answer: 0,
+  },
+  {
+    prompt: 'During an LIS outage, a valid result meets a critical threshold. What workflow preserves both urgent communication and traceability?',
+    choices: [
+      { text: 'Wait until the electronic chart reconnects', feedback: 'Waiting for electronic availability can delay the team’s response to a critical result.' },
+      { text: 'Use downtime notification, record acknowledgment, then reconcile the report', feedback: 'The urgent information reaches the team, and the recorded identity, value, units and time allow reconciliation after restoration.' },
+      { text: 'Post the result to the restored chart without a downtime record', feedback: 'This leaves no trace of who was notified during the outage and makes duplicate or missed reports harder to detect.' },
+    ],
+    answer: 1,
+  },
+]
+
+const sources = [
+  { title: 'CLSI AUTO15, design and validation of autoverification', url: 'https://clsi.org/shop/standards/auto15/' },
+  { title: 'Krasowski et al., rule implementation in a core chemistry laboratory', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4023033/' },
+  { title: 'NICE NG145, testing for thyroid dysfunction (recommendations 1.2.8–1.2.9)', url: 'https://www.nice.org.uk/guidance/ng145/chapter/Recommendations' },
+  { title: 'US CLIA result transmission, urgent notification and corrected reports', url: 'https://www.law.cornell.edu/cfr/text/42/493.1291' },
+]
 
 export function Automation() {
-  const sections = [
-    {
-      title: 'Total Laboratory Automation (TLA)',
-      content: (
-        <div className="space-y-4">
-          <p>
-            TLA integrates specimen processing, analysis, and storage into a
-            single automated system, improving efficiency, reducing errors, and
-            standardizing workflows.
-          </p>
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-semibold">Components of TLA Systems:</h4>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Specimen receiving and sorting</li>
-                <li>Automated centrifugation</li>
-                <li>Tube cap removal</li>
-                <li>Aliquoting and labeling</li>
-                <li>Analytical module integration</li>
-                <li>Sample storage and retrieval</li>
-                <li>Track/conveyor systems</li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold">Benefits:</h4>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Reduced turnaround time</li>
-                <li>Decreased manual handling errors</li>
-                <li>Improved sample tracking</li>
-                <li>Standardized workflows</li>
-                <li>Better ergonomics for staff</li>
-                <li>24/7 operation capability</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Laboratory Information Systems (LIS)',
-      content: (
-        <div className="space-y-4">
-          <p>
-            LIS manages laboratory data flow from test ordering through result
-            reporting, integrating with hospital information systems (HIS) and
-            analytical instruments.
-          </p>
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-semibold">Key Functions:</h4>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Test ordering and specimen tracking</li>
-                <li>Instrument interfacing and result acquisition</li>
-                <li>Quality control monitoring</li>
-                <li>Auto-verification rule application</li>
-                <li>Delta checks and critical value detection</li>
-                <li>Result reporting and archiving</li>
-                <li>Billing and compliance tracking</li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold">Integration Points:</h4>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Electronic Health Record (EHR) bidirectional interface</li>
-                <li>Analyzer middleware and instruments</li>
-                <li>Automated specimen processors</li>
-                <li>Quality management systems</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Auto-verification',
-      content: (
-        <div className="space-y-4">
-          <p>
-            Auto-verification automatically validates and releases results
-            meeting predefined criteria, reducing manual review time and
-            accelerating result reporting.
-          </p>
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-semibold">Auto-verification Criteria:</h4>
-              <div className="bg-muted p-3 rounded-lg">
-                <p className="text-sm">
-                  Results automatically verified when:
-                </p>
-                <ul className="list-disc list-inside space-y-1 text-sm mt-2">
-                  <li>QC is passing (within acceptable limits)</li>
-                  <li>No instrument flags or errors</li>
-                  <li>Within analytical measurement range</li>
-                  <li>Delta check passes</li>
-                  <li>HIL indices within acceptable limits</li>
-                  <li>No critical values requiring notification</li>
-                  <li>Sample integrity acceptable</li>
-                </ul>
-              </div>
-            </div>
-            <div>
-              <h4 className="font-semibold">Results Requiring Manual Review:</h4>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Critical values</li>
-                <li>QC failures</li>
-                <li>Delta check failures</li>
-                <li>Results outside reportable range</li>
-                <li>High HIL indices</li>
-                <li>Instrument flags or error codes</li>
-                <li>Dilution or repeat testing performed</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Reflex Testing',
-      content: (
-        <div className="space-y-4">
-          <p>
-            Reflex testing automatically triggers additional tests based on
-            initial results, improving diagnostic efficiency and clinical
-            decision-making.
-          </p>
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-semibold">Common Reflex Testing Examples:</h4>
-              <div className="space-y-2">
-                <div className="bg-muted p-3 rounded-lg">
-                  <p className="text-sm font-semibold">TSH → FT4</p>
-                  <p className="text-sm">
-                    If TSH abnormal (low or high), reflex to free T4
-                  </p>
-                </div>
-                <div className="bg-muted p-3 rounded-lg">
-                  <p className="text-sm font-semibold">SPEP → Immunofixation</p>
-                  <p className="text-sm">
-                    If M-spike detected, reflex to immunofixation for characterization
-                  </p>
-                </div>
-                <div className="bg-muted p-3 rounded-lg">
-                  <p className="text-sm font-semibold">Positive Drug Screen → Confirmatory Testing</p>
-                  <p className="text-sm">
-                    Positive immunoassay reflex to GC-MS or LC-MS/MS confirmation
-                  </p>
-                </div>
-                <div className="bg-muted p-3 rounded-lg">
-                  <p className="text-sm font-semibold">Abnormal Calcium → PTH</p>
-                  <p className="text-sm">
-                    High or low calcium reflex to PTH for parathyroid assessment
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div>
-              <h4 className="font-semibold">Benefits:</h4>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Reduced diagnostic delay</li>
-                <li>Decreased need for recollection</li>
-                <li>Standardized clinical pathways</li>
-                <li>Improved appropriateness of testing</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Result Flagging & Critical Values',
-      content: (
-        <div className="space-y-4">
-          <p>
-            Automated systems flag abnormal results and critical values,
-            ensuring appropriate clinical attention and timely intervention.
-          </p>
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-semibold">Flag Types:</h4>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li><strong>H (High):</strong> Above reference interval</li>
-                <li><strong>L (Low):</strong> Below reference interval</li>
-                <li><strong>Critical (Panic):</strong> Life-threatening values</li>
-                <li><strong>Delta:</strong> Significant change from previous</li>
-                <li><strong>Instrument flags:</strong> Quality/integrity concerns</li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold">Critical Value Management:</h4>
-              <div className="bg-orange-50 dark:bg-orange-950/20 p-3 rounded-lg">
-                <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-                  Critical Value Workflow:
-                </p>
-                <ol className="list-decimal list-inside space-y-1 text-sm mt-2">
-                  <li>Automated detection by LIS</li>
-                  <li>Verification of result (repeat if needed)</li>
-                  <li>Documented notification to provider</li>
-                  <li>Read-back verification</li>
-                  <li>Time-stamped documentation</li>
-                </ol>
-              </div>
-            </div>
-          </div>
-        </div>
-      ),
-    },
-  ]
-
-  const keyConcepts = [
-    {
-      term: 'Middleware',
-      definition:
-        'Software layer between LIS and analyzers. Manages data flow, applies rules, handles exceptions, and facilitates auto-verification.',
-    },
-    {
-      term: 'Bidirectional Interface',
-      definition:
-        'Two-way communication between systems (e.g., LIS and analyzer). Orders sent to analyzer, results returned to LIS automatically.',
-    },
-    {
-      term: 'Turnaround Time (TAT)',
-      definition:
-        'Time from specimen collection to result availability. Critical quality metric. Automation reduces TAT.',
-    },
-    {
-      term: 'Auto-verification Rate',
-      definition:
-        'Percentage of results automatically validated without manual review. Higher rates indicate efficient automation and fewer exceptions.',
-    },
-  ]
-
-  const clinicalPearls = [
-    'Auto-verification rules must be carefully validated - balance efficiency with safety',
-    'Reflex testing algorithms should align with clinical guidelines and cost-effectiveness',
-    'Critical value lists should be evidence-based and periodically reviewed',
-    'Track/conveyor systems reduce specimen handling errors and improve workflow',
-    'LIS delta checks can catch specimen mix-ups before results reach clinicians',
-  ]
-
-  const pitfalls = [
-    'Over-reliance on automation without understanding limitations',
-    'Auto-verification rules that are too permissive (missing errors) or too restrictive (low efficiency)',
-    'Not maintaining and updating reflex testing algorithms based on current evidence',
-    'Inadequate training of staff on automated systems and exception handling',
-    'Failing to document critical value notifications properly',
-    'Not monitoring auto-verification rates and error patterns',
-  ]
-
   return (
     <ModuleTemplate
       title="Automation & Lab Information Systems"
-      description="Laboratory automation and information technology"
+      description="Follow results through interfaces, challenge a release rule and resolve reporting exceptions."
       icon={<Cog className="h-12 w-12" />}
       sections={sections}
-      keyConcepts={keyConcepts}
-      clinicalPearls={clinicalPearls}
-      pitfalls={pitfalls}
+      checks={checks}
+      sources={sources}
     />
   )
 }

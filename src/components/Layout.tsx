@@ -1,61 +1,43 @@
-import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Home, Settings, BookOpen } from 'lucide-react'
-import { Button } from './ui/button'
+import { useEffect, useRef } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { BookOpen, ClipboardCheck, FlaskConical, FolderOpen, Settings } from 'lucide-react'
+import { moduleCatalog } from '@/data/modules'
 
 export function Layout() {
-  const location = useLocation()
-
-  const isActive = (path: string) => {
-    if (path === '/') {
-      return location.pathname === '/'
+  const { pathname } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  const previous = useRef(pathname)
+  const lesson = moduleCatalog.find(module => '/' + module.id === pathname)
+  useEffect(() => {
+    document.title = pathname === '/' ? 'Clinical Chem Master' : (lesson?.title || main.current?.querySelector('h1')?.textContent || 'Curriculum') + ' | Clinical Chem Master'
+    if (previous.current !== pathname) {
+      previous.current = pathname
+      window.scrollTo(0, 0)
+      main.current?.focus({ preventScroll: true })
     }
-    return location.pathname.startsWith(path)
-  }
+  }, [pathname, lesson])
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <Link to="/" className="flex items-center space-x-2">
-            <BookOpen className="h-6 w-6" />
-            <span className="font-bold text-lg">Clinical Chem Master</span>
+    <div className="site-frame">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <header className="site-header">
+        <div className="header-inner">
+          <Link to="/" className="brand">
+            <span className="brand-mark"><FlaskConical size={22} strokeWidth={1.75} /></span>
+            <span>Clinical Chem <b>Master</b></span>
           </Link>
-          <nav className="flex items-center space-x-2">
-            <Button
-              variant={isActive('/') ? 'default' : 'ghost'}
-              size="sm"
-              asChild
-            >
-              <Link to="/">
-                <Home className="h-4 w-4 mr-2" />
-                Home
-              </Link>
-            </Button>
-            <Button
-              variant={isActive('/settings') ? 'default' : 'ghost'}
-              size="sm"
-              asChild
-            >
-              <Link to="/settings">
-                <Settings className="h-4 w-4 mr-2" />
-                Settings
-              </Link>
-            </Button>
+          <nav aria-label="Main navigation" className="main-nav">
+            <NavLink to="/" end className={({ isActive }) => isActive || lesson ? 'current' : ''}><BookOpen /> Curriculum</NavLink>
+            <NavLink to="/cases" className={({ isActive }) => isActive ? 'current' : ''}><FolderOpen /> Cases</NavLink>
+            <NavLink to="/assessment" className={({ isActive }) => isActive ? 'current' : ''}><ClipboardCheck /> Assessment</NavLink>
+            <NavLink to="/settings" aria-label="Settings" title="Settings" className={({ isActive }) => 'settings-link' + (isActive ? ' current' : '')}><Settings /></NavLink>
           </nav>
         </div>
       </header>
-
-      {/* Main Content */}
-      <main className="flex-1 container mx-auto px-4 py-6">
-        <Outlet />
-      </main>
-
-      {/* Footer */}
-      <footer className="border-t py-6 mt-8">
-        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>Clinical Chem Master - Educational only. Not for patient care.</p>
-        </div>
+      <main className="site-main" id="main-content" tabIndex={-1} ref={main}><Outlet /></main>
+      <footer className="site-footer">
+        <span>Clinical Chem Master</span>
+        <span>For clinical chemistry training. Cases use fictional values.</span>
       </footer>
     </div>
   )
